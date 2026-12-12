@@ -1,0 +1,258 @@
+﻿<div class="page-title">
+  <p class="badge"><app-icon name="shield"/> Modelo Zero-Custody · 0 % intermediación financiera</p>
+  <h1>Ayuda directa y <span>verificada.</span></h1>
+  <p class="lead">Meteoro IA no recibe, almacena ni administra dinero. Copias o escaneas el QR oficial de una institución auditada y transfieres directo desde tu app bancaria.</p>
+</div>
+
+<!-- BLOQUE VISUAL ZERO-CUSTODY EN 3 PASOS -->
+<section class="panel" aria-label="Arquitectura Zero-Custody">
+  <div class="guide-steps" style="margin:0">
+    <div>
+      <span class="step">1</span>
+      <div>
+        <strong>Copias o escaneas la cuenta oficial</strong>
+        <p class="muted" style="margin:4px 0 0">Cuentas bancarias, CCI y Yape/Plin verificados en portales institucionales.</p>
+      </div>
+    </div>
+    <div>
+      <span class="step">2</span>
+      <div>
+        <strong>Meteoro IA: S/ 0.00 retenidos</strong>
+        <p class="muted" style="margin:4px 0 0">Sin pasarelas intermedias, sin comisiones y sin cuentas personales de terceros.</p>
+      </div>
+    </div>
+    <div>
+      <span class="step">3</span>
+      <div>
+        <strong>100 % directo a la entidad</strong>
+        <p class="muted" style="margin:4px 0 0">Tu transferencia va directo a Cáritas, Cruz Roja, Banco de Alimentos o ADRA.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULADORA DE IMPACTO TRANSPARENTE -->
+<section class="panel surface-alt" aria-label="Calculadora de impacto transparente">
+  <div class="toolbar">
+    <div>
+      <p class="eyebrow">Calculadora de impacto humanitario estimado</p>
+      <h2>Si donas directo S/ {{impactAmount()}} en tu banco o billetera:</h2>
+      <p class="muted" style="margin-bottom:0">Referencia basada en módulos estándar de ayuda humanitaria ante lluvias e inundaciones en el Perú.</p>
+    </div>
+    <div class="actions">
+      @for(preset of [10, 25, 50, 100, 200]; track preset){
+        <button
+          type="button"
+          [class]="impactAmount() === preset ? 'btn-primary' : 'btn-secondary'"
+          (click)="impactAmount.set(preset)">
+          S/ {{preset}}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div style="margin:18px 0">
+    <label for="impact-slider">Ajustar monto referencial (S/ 10 a S/ 500): <strong>S/ {{impactAmount()}}</strong></label>
+    <input
+      id="impact-slider"
+      type="range"
+      min="10"
+      max="500"
+      step="5"
+      [ngModel]="impactAmount()"
+      (ngModelChange)="impactAmount.set(+$event)"
+      style="width:100%;accent-color:var(--river);cursor:pointer"
+    />
+  </div>
+
+  <div class="bag-grid" style="margin-top:12px">
+    <div class="panel" style="margin-bottom:0;padding:18px">
+      <p class="eyebrow">Agua segura</p>
+      <h3>≈ {{waterLiters()}} litros</h3>
+      <p class="muted" style="margin:0">Bidones y pastillas potabilizadoras para familias sin red de agua.</p>
+    </div>
+    <div class="panel" style="margin-bottom:0;padding:18px">
+      <p class="eyebrow">Alimentación de emergencia</p>
+      <h3>≈ {{foodRations()}} raciones</h3>
+      <p class="muted" style="margin:0">Conservas, menestras y alimentos no perecibles listos para consumo.</p>
+    </div>
+    <div class="panel" style="margin-bottom:0;padding:18px">
+      <p class="eyebrow">Protección y prevención</p>
+      <h3>{{hygieneSummary()}}</h3>
+      <p class="muted" style="margin:0">Pago 100 % externo en Yape, Plin, BCP o BBVA.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PESTAÑAS DE DONACIONES -->
+<div class="segmented" role="group" aria-label="Opciones de ayuda verificada">
+  <button [class.selected]="tab()==='canales'" (click)="tab.set('canales')">Cuentas auditadas y QR</button>
+  <button [class.selected]="tab()==='acopio'" (click)="tab.set('acopio')">Puntos de acopio cercanos (GPS)</button>
+  <button [class.selected]="tab()==='verificador'" (click)="tab.set('verificador')">Verificador anti-estafa</button>
+  <button [class.selected]="tab()==='guia'" (click)="tab.set('guia')">Cómo donar sin estafas</button>
+</div>
+
+<!-- TAB 1: ORGANIZACIONES AUDITADAS + GENERADOR DE TARJETA QR VERIFICADA -->
+@if(tab()==='canales'){
+  @if(copyFeedback()){
+    <app-notice>{{copyFeedback()}}</app-notice>
+  }
+
+  <div class="two-col">
+    @for(org of organizations; track org.id){
+      <article class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <span class="label-pill"><app-icon name="shield"/> Cuenta Oficial Auditada</span>
+          <span class="muted" style="font-size:.85rem">{{org.focus}}</span>
+        </div>
+        <h3>{{org.name}}</h3>
+        <p class="muted" style="font-size:.875rem">Titular jurídico: <strong>{{org.legalName}}</strong></p>
+        <p>{{org.description}}</p>
+
+        @for(acc of org.accounts; track acc.number){
+          <div style="padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-alt);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <strong style="display:block;font-size:.9rem">{{acc.label}}</strong>
+              <code style="font-family:var(--font-mono);font-size:.95rem">{{acc.number}}</code>
+            </div>
+            <button type="button" class="btn-secondary" style="min-height:40px;padding:6px 14px" (click)="copyAccount(acc.number, org.name + ' (' + acc.label + ')')">
+              {{copiedValue() === acc.number ? 'Copiado' : 'Copiar'}}
+            </button>
+          </div>
+        }
+
+        <div class="actions spaced">
+          <button type="button" class="btn-primary" (click)="downloadVerifiedQrCard(org)">
+            <app-icon name="file"/> Descargar Tarjeta QR Verificada (PNG)
+          </button>
+          <a class="btn-secondary" [href]="org.url" target="_blank" rel="noopener noreferrer">
+            Portal oficial <app-icon name="external"/>
+          </a>
+        </div>
+      </article>
+    }
+  </div>
+}
+
+<!-- TAB 2: PUNTOS DE ACOPIO CERCANOS CON DISTANCIA HAVERSINE -->
+@if(tab()==='acopio'){
+  <section class="panel">
+    <div class="toolbar">
+      <div>
+        <p class="eyebrow">Acopio físico auditado · Ordenado por cercanía</p>
+        <h2>Puntos de entrega de víveres e insumos</h2>
+        <p class="muted" style="margin-bottom:0">Activa tu GPS para ver cuál punto de acopio (Cruz Roja, Cáritas o Defensa Civil) está más cerca de tu ubicación y qué necesita con prioridad.</p>
+      </div>
+      <button type="button" class="btn-primary" (click)="activateDropoffGps()">
+        <app-icon name="pin"/> {{dropoffGpsActive() ? 'Actualizar cercanía GPS' : 'Ordenar acopios del más cercano'}}
+      </button>
+    </div>
+
+    <div class="map-detail spaced">
+      <div class="panel map-panel" style="margin-bottom:0">
+        @if(selectedDropoff()){
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <span class="label-pill">{{selectedDropoff()!.distanceText ? selectedDropoff()!.distanceText + (selectedDropoff()!.isClosest ? ' · Más cercano' : '') : selectedDropoff()!.entity}}</span>
+              <strong style="display:block;margin-top:6px">{{selectedDropoff()!.name}}</strong>
+            </div>
+            <a class="btn-primary" [href]="dropoffRouteUrl(selectedDropoff()!)" target="_blank" rel="noopener noreferrer">
+              <app-icon name="map"/> Cómo llegar
+            </a>
+          </div>
+        }
+        @if(isOnline()){
+          <iframe
+            title="Mapa del punto de acopio más cercano"
+            [src]="dropoffMapUrl()"
+            style="width:100%;height:360px;border:1px solid var(--line);border-radius:14px;background:var(--surface-alt)"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        }
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        @for(point of sortedDropoffs(); track point.id){
+          <article
+            class="panel"
+            style="margin-bottom:0;padding:18px"
+            [style.borderColor]="point.isClosest ? 'var(--ok)' : ''"
+            [style.borderWidth]="point.isClosest ? '2px' : '1px'">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+              <span class="eyebrow" style="margin:0">{{point.entity}}</span>
+              @if(point.distanceText){
+                <span class="label-pill" [style.background]="point.isClosest ? 'var(--ok-bg)' : ''" [style.color]="point.isClosest ? 'var(--ok)' : ''">
+                  {{point.distanceText}}{{point.isClosest ? ' · Más cercano' : ''}}
+                </span>
+              }
+            </div>
+            <h3 style="margin-top:4px">{{point.name}}</h3>
+            <p class="muted" style="margin-bottom:6px">{{point.address}} · {{point.schedule}}</p>
+            <p style="font-size:.9rem;margin-bottom:12px"><strong>Prioridad actual:</strong> {{point.priorityNeeds}}</p>
+            <div class="actions">
+              <button type="button" class="btn-secondary" (click)="selectedDropoff.set(point)">Ver en mapa</button>
+              <a class="btn-primary" [href]="dropoffRouteUrl(point)" target="_blank" rel="noopener noreferrer">Ruta GPS <app-icon name="external"/></a>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<!-- TAB 3: VERIFICADOR ANTI-ESTAFA -->
+@if(tab()==='verificador'){
+  <section class="panel list-detail">
+    <p class="eyebrow">Filtro preventivo contra cadenas falsas</p>
+    <h2>Comprueba un número Yape/Plin, cuenta o CCI antes de transferir</h2>
+    <p class="muted">Pega aquí el número que te enviaron por WhatsApp, TikTok o Facebook para comprobar si coincide exactamente con una entidad auditada en este portal.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <input
+        type="text"
+        [ngModel]="verifyInput()"
+        (ngModelChange)="verifyInput.set($event)"
+        placeholder="Ej. 997553463 o 193-1572690-0-56"
+        style="flex:1;min-width:240px;min-height:50px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink)"
+      />
+      <button type="button" class="btn-primary" (click)="verifyAccount()">Verificar ahora</button>
+    </div>
+
+    @if(verificationResult()){
+      <app-notice [warn]="!verificationResult()!.verified">
+        <strong>{{verificationResult()!.title}}</strong><br>
+        {{verificationResult()!.detail}}
+      </app-notice>
+    }
+  </section>
+}
+
+<!-- TAB 4: GUÍA PASO A PASO PARA DONAR SIN ESTAFAS -->
+@if(tab()==='guia'){
+  <section class="panel list-detail">
+    <h2>3 reglas para proteger tu solidaridad</h2>
+    <div class="guide-steps">
+      <div>
+        <span class="step">1</span>
+        <div>
+          <strong>Desconfía de enlaces acortados o capturas editadas</strong>
+          <p class="muted">Siempre contrasta el número con la página oficial o escanea el QR verificado generado aquí.</p>
+        </div>
+      </div>
+      <div>
+        <span class="step">2</span>
+        <div>
+          <strong>Verifica el titular jurídico en Yape o Plin</strong>
+          <p class="muted">Debe figurar el nombre institucional (ej. CARITAS DEL PERU, CRUZ ROJA PERUANA).</p>
+        </div>
+      </div>
+      <div style="padding:14px;border:1px solid var(--alert);border-left:4px solid var(--alert);border-radius:12px;background:var(--alert-bg)">
+        <span class="step" style="background:var(--alert);color:#fff">!</span>
+        <div>
+          <strong>Nunca transfieras a cuentas de personas naturales</strong>
+          <p style="margin:4px 0 0">Si en Yape/Plin aparece el nombre de un ciudadano particular pidiendo apoyo "urgente" sin respaldo oficial, cancela la operación.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+}

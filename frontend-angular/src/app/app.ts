@@ -7,7 +7,15 @@ import {DataState,Icon,Notice} from './shared/ui';
 export class App {
   api=inject(Api);zone=inject(ZoneStore);departments=slot();provinces=slot();districts=slot();config=slot();
   theme=signal(this.readTheme());online=signal(navigator.onLine);offlineReady=signal(false);
-  readonly navigation=[{path:'preparacion',title:'Preparación familiar',icon:'home'},{path:'avisos',title:'Avisos oficiales',icon:'bell'},{path:'mapas',title:'Inundación y evacuación',icon:'map'},{path:'mochila',title:'Mochila de emergencia',icon:'bag'},{path:'salud',title:'Salud',icon:'heart'}];
+  readonly navigation=[
+    {path:'preparacion',title:'Preparación familiar',icon:'home'},
+    {path:'avisos',title:'Avisos oficiales',icon:'bell'},
+    {path:'mapas',title:'Inundación y evacuación',icon:'map'},
+    {path:'mochila',title:'Mochila de emergencia',icon:'bag'},
+    {path:'salud',title:'Salud',icon:'heart'},
+    {path:'emergencias',title:'Contactos de emergencia',icon:'phone'},
+    {path:'donaciones',title:'Donaciones y ayuda',icon:'donate'}
+  ];
   constructor(){effect(()=>{document.documentElement.dataset['theme']=this.theme();document.documentElement.style.colorScheme=this.theme()});
     this.api.load(this.departments,'territorios');this.api.load(this.config,'config');
     effect(()=>{const z=this.zone.zone();this.api.load(this.provinces,'territorios?departamento='+z.dep);this.api.load(this.districts,`territorios?departamento=${z.dep}&provincia=${z.prov}`)});
@@ -18,7 +26,6 @@ export class App {
   toggleTheme(){const next=this.theme()==='light'?'dark':'light';this.theme.set(next);try{localStorage.setItem('meteoro.theme',next)}catch{}}
   skip(event:Event){event.preventDefault();const main=document.getElementById('main');main?.focus();main?.scrollIntoView({block:'start'})}
   private async prepareOffline(){try{
-    // Retira únicamente el service worker legado de M2 y su alcance raíz.
     for(const reg of await navigator.serviceWorker.getRegistrations())if(reg.active?.scriptURL===location.origin+'/sw.js')await reg.unregister();
     await navigator.serviceWorker.register('/prevencion/sw.js',{scope:'/prevencion/'});await navigator.serviceWorker.ready;
     if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));

@@ -18,7 +18,7 @@ class WebConfig {
 }
 @Controller
 class SpaController {
-    @GetMapping({"/","/prevencion","/prevencion/","/prevencion/preparacion","/prevencion/avisos","/prevencion/mapas","/prevencion/mochila","/prevencion/salud"})
+    @GetMapping({"/","/prevencion","/prevencion/","/prevencion/preparacion","/prevencion/avisos","/prevencion/mapas","/prevencion/mochila","/prevencion/salud","/prevencion/emergencias","/prevencion/donaciones"})
     String index(){return "forward:/index.html";}
 }
 @RestControllerAdvice(assignableTypes=PreventionController.class)
