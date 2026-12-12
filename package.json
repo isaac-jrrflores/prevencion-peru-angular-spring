@@ -1,30 +1,11 @@
 {
-  "name": "prevencion-peru",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "node server/index.js",
-    "build": "node scripts/build.js",
-    "start": "node server/index.js --production",
-    "db:migrate": "node scripts/database.js migrate",
-    "db:seed": "node scripts/database.js seed",
-    "test": "node --test tests/*.test.js",
-    "sync:avisos": "node scripts/sync.js"
-  },
-  "dependencies": {
-    "@vitejs/plugin-react": "^5.1.1",
-    "bootstrap": "^5.3.8",
-    "dotenv": "^17.2.3",
-    "express": "^5.2.1",
-    "leaflet": "^1.9.4",
-    "lucide-react": "^0.468.0",
-    "pg": "^8.16.3",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "vite": "^7.2.2"
-  },
-  "devDependencies": {
-    "@playwright/test": "^1.57.0"
+  "name":"prevencion-peru",
+  "version":"2.0.0",
+  "private":true,
+  "description":"Módulo independiente de prevención: Angular y Spring Boot",
+  "scripts":{
+    "build":"npm --prefix frontend-angular run build",
+    "start":"powershell -ExecutionPolicy Bypass -File ./INICIAR-DEMO.ps1",
+    "test":"npm --prefix frontend-angular test"
   }
 }

@@ -1,6 +1,10 @@
 node_modules/
 dist/
-.env
-test-results/
-*.log
+target/
+.angular/
 .runtime/
+.env
+*.log
+test-results/
+playwright-report/
+backend-spring/.mvn/wrapper/maven-wrapper.jar
